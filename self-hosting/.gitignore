@@ -1,2 +1,4 @@
 .env
 access_config.json
+docker-compose.override.yml
+letsencrypt/
