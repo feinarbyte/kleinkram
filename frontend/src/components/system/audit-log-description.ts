@@ -5,9 +5,11 @@ import {
     AuditArea,
     FileEventType,
     MaintenanceJob,
+    PreviewViewers,
     SystemEventType,
 } from '@kleinkram/shared';
 import { accessGroupRightsMap } from 'src/services/generic';
+import { PREVIEW_VIEWER_LABELS } from 'src/services/preview-viewers';
 
 /** A sentence in parts, so names can be set in bold. */
 export interface DescriptionPart {
@@ -25,7 +27,16 @@ export const MAINTENANCE_JOB_LABELS: Record<MaintenanceJob, string> = {
 
 const SETTING_LABELS: Record<string, string> = {
     foxglovePreviewEnabled: 'the Foxglove preview',
+    previewViewers: 'the preview viewers',
 };
+
+/** How a setting's value reads, where the raw value would not. */
+const settingValue = (key: string, value: unknown): string =>
+    key === 'previewViewers' &&
+    typeof value === 'string' &&
+    value in PREVIEW_VIEWER_LABELS
+        ? PREVIEW_VIEWER_LABELS[value as PreviewViewers]
+        : JSON.stringify(value);
 
 export const AREA_LABELS: Record<AuditArea, string> = {
     [AuditArea.FILE]: 'Files',
@@ -212,7 +223,10 @@ const describeSystem = (entry: SystemAuditLogEntryDto): DescriptionPart[] => {
     if (typeof details.to === 'boolean') {
         return [text(`Turned ${setting} ${details.to ? 'on' : 'off'}`)];
     }
-    return [text(`Changed ${setting} to `), strong(JSON.stringify(details.to))];
+    return [
+        text(`Changed ${setting} to `),
+        strong(settingValue(key, details.to)),
+    ];
 };
 
 export const describeEntry = (

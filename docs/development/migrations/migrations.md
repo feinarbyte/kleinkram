@@ -425,3 +425,10 @@ SHA-256 of the key) and `displayHint` (`varchar(16)`, e.g. `…3d4e`), and the u
 2. Run `migration:show` against the target database and review the pending list.
 3. Review each pending migration for backward compatibility with the backend version that is still running (adding columns, enum values or constraints is usually safe; dropping or renaming columns is not). Then run `migration:run` against the target database. Use an expand-and-contract rollout, deploying compatible application code first, when a migration is not safe to apply against the running version.
 4. Deploy the new backend.
+
+### Lichtblick Layouts (`1798300000000`)
+
+`1798300000000-add-lichtblick-layouts.ts` creates the tables `lichtblick_layout` (layouts shared with a project from
+the Lichtblick preview) and `lichtblick_layout_favorite` (the users' stars on them), with their indexes and foreign keys
+to `project`, `user` and each other. It only creates new tables, so it takes no locks on existing data and runs in
+milliseconds on any instance. `down` drops both tables with the shared layouts in them.
