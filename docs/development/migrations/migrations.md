@@ -490,6 +490,13 @@ OpenID Connect provider (see [Sign-In with OpenID Connect](../self-hosting.md#si
 - Reverting deletes the OIDC accounts (their users stay and can sign in with another provider using the same email)
   and rebuilds the type, which rewrites `account` under an `ACCESS EXCLUSIVE` lock.
 
+### Lichtblick Layouts (`1798800000000`)
+
+`1798800000000-add-lichtblick-layouts.ts` creates the tables `lichtblick_layout` (layouts shared with a project from
+the Lichtblick preview) and `lichtblick_layout_favorite` (the users' stars on them), with their indexes and foreign keys
+to `project`, `user` and each other. It only creates new tables, so it takes no locks on existing data and runs in
+milliseconds on any instance. `down` drops both tables with the shared layouts in them.
+
 ## Release Checklist
 
 1. Merge all feature branches into `dev` and make sure the `Check Migrations` workflow is green.

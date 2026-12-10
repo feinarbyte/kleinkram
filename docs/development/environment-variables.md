@@ -36,13 +36,14 @@ reaches the API directly could otherwise name any address.
 
 These URLs are used for communication between services and for generating links.
 
-| Variable       | Description                                                  | Default                 |
-| :------------- | :----------------------------------------------------------- | :---------------------- |
-| `FRONTEND_URL` | The URL where the frontend application is accessible.        | `http://localhost:8003` |
-| `DOCS_URL`     | The URL where the documentation site is accessible.          | `http://localhost:4000` |
-| `BACKEND_URL`  | The URL where the backend API is accessible.                 | `http://localhost:3000` |
-| `REDIS_HOST`   | Optional. Hostname of the Redis server holding the queues.   | `localhost`             |
-| `LOKI_URL`     | Optional. Base URL of the Loki instance storing action logs. | `http://loki:3100`      |
+| Variable         | Description                                                                                                                                                                                                                                                                         | Default                 |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------- |
+| `FRONTEND_URL`   | The URL where the frontend application is accessible.                                                                                                                                                                                                                               | `http://localhost:8003` |
+| `DOCS_URL`       | The URL where the documentation site is accessible.                                                                                                                                                                                                                                 | `http://localhost:4000` |
+| `BACKEND_URL`    | The URL where the backend API is accessible.                                                                                                                                                                                                                                        | `http://localhost:3000` |
+| `LICHTBLICK_URL` | Optional. Address of the Lichtblick web app the mission preview embeds, on an origin of its own (see [Preview](../usage/files/foxglove-preview.md#notes-for-operators)). Without it, the preview offers Foxglove only. The Lichtblick container reads `BACKEND_URL` when it starts. | `http://localhost:8005` |
+| `REDIS_HOST`     | Optional. Hostname of the Redis server holding the queues.                                                                                                                                                                                                                          | `localhost`             |
+| `LOKI_URL`       | Optional. Base URL of the Loki instance storing action logs.                                                                                                                                                                                                                        | `http://loki:3100`      |
 
 ::: warning Use https outside local development
 Except on `localhost`, Kleinkram must be served over https. The login cookies are always marked `Secure`, so
@@ -140,7 +141,7 @@ Configuration for the PostgreSQL database.
 | :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------- |
 | `ACCESS_CONFIG_PATH` | Path (inside the container) to the `access_config.json` that defines the affiliation groups and whether external users may sign in (`allow_external_users`, see [Access Control](./access-control/base-concepts.md#restricting-sign-in-to-internal-users)). Required: the backend refuses to start without a valid config. The compose files set it to `/app/config/access_config.json`. | `/app/backend/access_config.dev.json` (from `.env`) |
 | `ACCESS_CONFIG_FILE` | Host path of the deployment's `access_config.json`, mounted by `self-hosting/docker-compose.yml`.                                                                                                                                                                                                                                                                                        | `./access_config.json`                              |
-| `JWT_SECRET`         | Root secret from which the API derives the keys for access tokens, refresh tokens and Foxglove links. At least 32 characters; generate one with `openssl rand -hex 32`. The API refuses to start with a shorter value or a placeholder (`CHANGE-ME`, `changeme`, `secret`, `password`). Changing it signs every user out and invalidates open Foxglove links.                            | `dev-only-jwt-secret-do-not-use-in-deployments`     |
+| `JWT_SECRET`         | Root secret from which the API derives the keys for access tokens, refresh tokens, Foxglove links and Lichtblick layout tokens. At least 32 characters; generate one with `openssl rand -hex 32`. The API refuses to start with a shorter value or a placeholder (`CHANGE-ME`, `changeme`, `secret`, `password`). Changing it signs every user out and invalidates open Foxglove links.  | `dev-only-jwt-secret-do-not-use-in-deployments`     |
 
 ## Docker & Registry Configuration
 
@@ -201,3 +202,4 @@ the images.
 | `SEAWEEDFS_DATA`          | Named volume or host directory for the SeaweedFS data.                                                        | `seaweedfs_data` |
 | `GRAFANA_PORT`            | Host port of Grafana (`observability` profile).                                                               | `9050`           |
 | `GRAFANA_ADMIN_PASSWORD`  | Password of the Grafana user `admin` (`observability` profile).                                               | -                |
+| `LICHTBLICK_PORT`         | Host port of Lichtblick (`lichtblick` profile).                                                               | `8005`           |
