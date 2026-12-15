@@ -8,7 +8,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { StateStore } from 'passport-oauth2';
 
 /**
- * Binds every OAuth login (Google, GitHub, fake-oauth) to the browser that
+ * Binds every OAuth login (Google, GitHub, OIDC, fake-oauth) to the browser that
  * started it, as RFC 6749 section 10.12 and RFC 9700 section 4.7 require.
  *
  * When a login starts, the browser gets a random binding cookie, and Redis
