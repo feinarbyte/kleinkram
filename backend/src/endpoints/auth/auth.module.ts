@@ -1,6 +1,8 @@
+import { AuthAuditService } from '@/services/auth-audit.service';
 import { AuthService } from '@/services/auth.service';
 import { OAuthLoginStateService } from '@/services/oauth-login-state.service';
 import { SessionService } from '@/services/session.service';
+import { AuthEventEntity } from '@kleinkram/backend-common/entities/auth/auth-event.entity';
 import { SessionEntity } from '@kleinkram/backend-common/entities/auth/session.entity';
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
@@ -32,7 +34,11 @@ import { AuthGuardService } from './auth-guard.service';
 import { FakeOauthStrategy } from './fake-oauth.strategy';
 import { GitHubStrategy } from './github.strategy';
 import { MissionGuardService } from './mission-guard.service';
-import { OidcAuthGuard, OidcLoginService } from './oidc.strategy';
+import {
+    OidcAuthGuard,
+    OidcCallbackGuard,
+    OidcLoginService,
+} from './oidc.strategy';
 
 @Global()
 @Module({
@@ -50,6 +56,7 @@ import { OidcAuthGuard, OidcLoginService } from './oidc.strategy';
             FileEntity,
             GroupMembershipEntity,
             SessionEntity,
+            AuthEventEntity,
         ]),
         PassportModule.register({ defaultStrategy: 'jwt' }),
         JwtModule.registerAsync({
@@ -63,6 +70,7 @@ import { OidcAuthGuard, OidcLoginService } from './oidc.strategy';
     providers: [
         AuthService,
         SessionService,
+        AuthAuditService,
         AffiliationGroupService,
         OAuthLoginStateService,
 
@@ -70,6 +78,7 @@ import { OidcAuthGuard, OidcLoginService } from './oidc.strategy';
         GitHubStrategy,
         OidcLoginService,
         OidcAuthGuard,
+        OidcCallbackGuard,
         FakeOauthStrategy,
         ProjectGuardService,
         MissionGuardService,
@@ -83,6 +92,8 @@ import { OidcAuthGuard, OidcLoginService } from './oidc.strategy';
         // used by the CLI device login and the user endpoints
         AuthService,
         SessionService,
+        // records sign-ins of the CLI device login and session revocations
+        AuthAuditService,
         // used to re-sync a user's groups after an admin changed the email
         AffiliationGroupService,
         // Re-exported (this module is @Global) so that `AuthModuleOptions` can be

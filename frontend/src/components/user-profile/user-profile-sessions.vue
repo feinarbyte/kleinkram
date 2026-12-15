@@ -181,6 +181,14 @@ const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryFn: getMySessions,
 });
 
+// signing out writes an entry to the recent sign-ins below
+const invalidateSessionQueries = async (): Promise<void> => {
+    await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['my-sessions'] }),
+        queryClient.invalidateQueries({ queryKey: ['my-sign-ins'] }),
+    ]);
+};
+
 const retry = (): void => {
     void refetch();
 };
@@ -253,18 +261,29 @@ const signOut = async (session: SessionDto): Promise<void> => {
         notifyError(error);
     } finally {
         revoking.value = undefined;
-        await queryClient.invalidateQueries({ queryKey: ['my-sessions'] });
+        await invalidateSessionQueries();
     }
 };
 
 // a failure is shown in the confirm dialog, which stays open
+const apiKeyCount = (count: number): string =>
+    count === 1 ? '1 personal API key' : `${String(count)} personal API keys`;
+
 const { mutateAsync: revokeOthers, isPending: isRevokingOthers } = useMutation({
     mutationFn: revokeMyOtherSessions,
-    onSuccess: () => {
-        notify.success('Signed out all other sessions');
+    onSuccess: (result) => {
+        notify.success(
+            result.apiKeyCount > 0
+                ? `Signed out all other sessions and revoked ${apiKeyCount(result.apiKeyCount)}`
+                : 'Signed out all other sessions',
+        );
     },
-    onSettled: () =>
-        queryClient.invalidateQueries({ queryKey: ['my-sessions'] }),
+    onSettled: async () => {
+        await invalidateSessionQueries();
+        await queryClient.invalidateQueries({
+            queryKey: ['personal-api-keys'],
+        });
+    },
 });
 
 const confirmRevokeOthers = (): void => {
@@ -272,7 +291,7 @@ const confirmRevokeOthers = (): void => {
         component: SignOutOtherSessionsDialog,
         componentProps: {
             count: otherSessions.value.length,
-            action: () => revokeOthers(),
+            action: (revokeApiKeys: boolean) => revokeOthers(revokeApiKeys),
         },
     });
 };

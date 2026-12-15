@@ -19,7 +19,7 @@ Compression runs in the API server itself, so every deployment gets it without p
 events (`text/event-stream`) are never compressed, and a client can opt out for a single request by sending the
 `x-no-compression` header.
 
-The API uses the client address for the list of sessions and for the rate limits of webhooks. Behind a reverse
+The API uses the client address for the list of sessions, the audit log and the rate limits of webhooks. Behind a reverse
 proxy, set `TRUST_PROXY` so it takes the address from `X-Forwarded-For`, skipping the trusted proxies from the right.
 Trust only proxies that append the address they received to `X-Forwarded-For` (Traefik, nginx with
 `$proxy_add_x_forwarded_for` and Caddy do), and keep the API port unreachable except through them: a client that
@@ -27,10 +27,11 @@ reaches the API directly could otherwise name any address.
 
 ## Background Jobs
 
-| Variable                    | Description                                                                                                                                                                                                                                                                                                        | Default |
-| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
-| `TOPIC_STATS_BACKFILL`      | Optional. Set to `true` to let the queue consumer compute per-topic statistics (first and last seen, coverage, frequency) for files ingested before they were stored, and to index `.log` files uploaded before logs were indexed, 1,000 files per hour. See [Cron Jobs](./cron/CronJobs.md#topic-stats-backfill). | `false` |
-| `ATTACHMENT_INDEX_BACKFILL` | Optional. Set to `true` to let the queue consumer index the attachments of MCAP files uploaded before attachments were indexed, 1,000 files per hour, reading only their summary section. See [Cron Jobs](./cron/CronJobs.md#attachment-index-backfill).                                                           | `false` |
+| Variable                            | Description                                                                                                                                                                                                                                                                                                                                                                                         | Default |
+| :---------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| `TOPIC_STATS_BACKFILL`              | Optional. Set to `true` to let the queue consumer compute per-topic statistics (first and last seen, coverage, frequency) for files ingested before they were stored, and to index `.log` files uploaded before logs were indexed, 1,000 files per hour. See [Cron Jobs](./cron/CronJobs.md#topic-stats-backfill).                                                                                  | `false` |
+| `ATTACHMENT_INDEX_BACKFILL`         | Optional. Set to `true` to let the queue consumer index the attachments of MCAP files uploaded before attachments were indexed, 1,000 files per hour, reading only their summary section. See [Cron Jobs](./cron/CronJobs.md#attachment-index-backfill).                                                                                                                                            | `false` |
+| `MCAP_SUMMARY_READ_TIMEOUT_SECONDS` | Optional. How long the queue consumer may take to read the summary section of an uploaded MCAP file, including the heads of its attachments, in seconds (above 0, at most 2147483). A file that takes longer is marked _Error_; one whose attachments alone take longer is stored without attachments. The summary is a small part of any recording, so the limit does not depend on the file size. | `300`   |
 
 ## Service URLs
 
@@ -84,6 +85,7 @@ Configuration for SeaweedFS (or S3-compatible storage), which is used for object
 | `SEAWEEDFS_COMPACTION_MBPS`      | Optional. Speed limit in MB/s for compacting a volume (see [Reclaiming Deleted Space](./application-structure/infrastructure.md#reclaiming-deleted-space-vacuum)).                                                                                                                     | `50`                                                                                           |
 | `SEAWEEDFS_VOLUME_SIZE_LIMIT_MB` | Optional. Size in MiB at which SeaweedFS stops writing to a volume (`-master.volumeSizeLimitMB`), set on the `seaweedfs` service (see [Storage Capacity](./application-structure/infrastructure.md#storage-capacity)).                                                                 | `1024` for a new instance; an existing instance keeps the limit its volumes were written under |
 | `SEAWEEDFS_VOLUME_GROWTH_COUNT`  | Optional. Number of volumes SeaweedFS creates at once when a bucket needs a new one, set on the `seaweedfs` service.                                                                                                                                                                   | `2`                                                                                            |
+| `SEAWEEDFS_AUDIT_LOG_CONFIG`     | Optional. Path, inside the `seaweedfs` container, to a Fluent config file; SeaweedFS then sends one record per S3 request there (see [S3 Access Log](./application-structure/infrastructure.md#s3-access-log)).                                                                        | unset (off)                                                                                    |
 
 The `seaweedfs-vacuum` service in `self-hosting/docker-compose.yml` (see
 [Reclaiming Deleted Space](./application-structure/infrastructure.md#reclaiming-deleted-space-vacuum)) reads:

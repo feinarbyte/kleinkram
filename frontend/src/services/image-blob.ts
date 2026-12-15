@@ -7,15 +7,39 @@ const IMAGE_MIME_TYPES: Partial<Record<FileType, string>> = {
     [FileType.SVG]: 'image/svg+xml',
 };
 
+export const imageMimeType = (type: FileType): string =>
+    IMAGE_MIME_TYPES[type] ?? '';
+
 /**
- * Reads an image and gives it its type. Storage serves every file as an
- * opaque download, and an SVG only renders in <img> with its own type, where
- * its scripts do not run. The caller revokes the returned object URL, also
- * when `signal` was aborted after the read finished.
+ * The URL an <img> shows `blob` from. An SVG gets a data: URL: opened in a
+ * tab of its own, a data: document has an opaque origin, while a blob: URL
+ * has the app's origin and would run the SVG's scripts there. Release the
+ * URL with URL.revokeObjectURL, which ignores data: URLs.
  */
-export async function fetchImageObjectUrl(
+export async function imageUrl(blob: Blob): Promise<string> {
+    if (blob.type !== IMAGE_MIME_TYPES[FileType.SVG])
+        return URL.createObjectURL(blob);
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+            resolve(reader.result as string);
+        });
+        reader.addEventListener('error', () => {
+            reject(reader.error ?? new Error('The image could not be read'));
+        });
+        reader.readAsDataURL(blob);
+    });
+}
+
+/**
+ * Reads an image and gives it `mimeType`. Storage serves every file as an
+ * opaque download, and an SVG only renders in <img> with its own type, where
+ * its scripts do not run. The caller releases the returned URL, also when
+ * `signal` was aborted after the read finished.
+ */
+export async function fetchImageUrl(
     url: string,
-    type: FileType,
+    mimeType: string,
     signal?: AbortSignal,
 ): Promise<string> {
     const response = await fetch(url, signal ? { signal } : {});
@@ -24,7 +48,5 @@ export async function fetchImageObjectUrl(
             `The image could not be read (${String(response.status)})`,
         );
     const bytes = await response.arrayBuffer();
-    return URL.createObjectURL(
-        new Blob([bytes], { type: IMAGE_MIME_TYPES[type] ?? '' }),
-    );
+    return imageUrl(new Blob([bytes], { type: mimeType }));
 }
