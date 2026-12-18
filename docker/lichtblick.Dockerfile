@@ -1,6 +1,7 @@
 # Lichtblick (https://github.com/lichtblick-suite/lichtblick, MPL-2.0) for the
-# mission Preview tab. Built from a pinned commit with one patch: the embedded
-# app asks Kleinkram for a token and sends it to Kleinkram's layout API.
+# mission Preview tab. Built from a pinned commit with two patches: the embedded
+# app asks Kleinkram for a token and sends it to Kleinkram's layout API, and it
+# imports layout files in every browser.
 #
 # The API address is set when the container starts (BACKEND_URL), so the image
 # works for every Kleinkram instance.
@@ -16,8 +17,8 @@ RUN git init --quiet . \
     && git fetch --quiet --depth 1 origin "${LICHTBLICK_COMMIT}" \
     && git checkout --quiet FETCH_HEAD
 
-COPY docker/lichtblick/post-message-auth-provider.patch /tmp/
-RUN git apply /tmp/post-message-auth-provider.patch
+COPY docker/lichtblick/*.patch /tmp/patches/
+RUN git apply /tmp/patches/*.patch
 
 RUN corepack enable && yarn install --immutable
 

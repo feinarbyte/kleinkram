@@ -89,9 +89,9 @@ web app image contains the URLs of one instance: the build takes them from the v
 `STATUS_PAGE_URL` and `ATTACHMENT_SANDBOX_URL` (with the suffix `_DEV` for `dev`).
 
 The `lichtblick` image builds Lichtblick from the commit pinned in `docker/lichtblick.Dockerfile` with
-`docker/lichtblick/post-message-auth-provider.patch` applied. To move to a newer Lichtblick release, change
-`LICHTBLICK_COMMIT`, check that the patch still applies (or drop it once Lichtblick has the change), and try the
-preview's shared layouts end to end.
+every `docker/lichtblick/*.patch` applied; each patch says at its top what it is for. To move to a newer Lichtblick
+release, change `LICHTBLICK_COMMIT`, check that each patch still applies (or drop it once Lichtblick has the change),
+and try the preview's shared layouts and the layout import end to end.
 
 ## Reporting Issues
 

@@ -73,8 +73,9 @@ then opens its file list. The signed Foxglove links of single files keep working
   `https://embed.foxglove.dev` and the Lichtblick origin (`GET` and `HEAD`, without credentials). All other API routes
   accept only `FRONTEND_URL` and `DOCS_URL`, apart from the layout API below.
 - **Running Lichtblick:** Kleinkram ships a Lichtblick image (`kleinkram:lichtblick-<version>`), built from a pinned
-  Lichtblick release with one patch, `docker/lichtblick/post-message-auth-provider.patch`. With it, the embedded
-  Lichtblick receives a short-lived token from the Kleinkram page and sends it to Kleinkram's layout API. Start it with
+  Lichtblick release with the patches in `docker/lichtblick/`. With them, the embedded Lichtblick receives a
+  short-lived token from the Kleinkram page and sends it to Kleinkram's layout API, and "Import from file…" in the
+  layouts sidebar works in every browser. Start it with
   `docker compose --profile lichtblick up -d` in `self-hosting/` and set `LICHTBLICK_URL` to its public address (see
   [Self-hosting](../../development/self-hosting.md)). Without `LICHTBLICK_URL`, the Preview tab offers Foxglove only.
 - **Serve Lichtblick on an origin of its own,** such as `https://lichtblick.kleinkram.example.org`, not under the
