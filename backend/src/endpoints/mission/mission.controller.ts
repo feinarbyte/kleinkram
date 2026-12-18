@@ -10,7 +10,7 @@ import {
     FlatMissionDto,
     MinimumMissionsDto,
     MissionDownloadEntryDto,
-    MissionQueryDto,
+    MissionListQueryDto,
     MissionsDto,
     SuccessResponseDto,
     SystemAuditLogDto,
@@ -99,7 +99,7 @@ export class MissionController {
                 : MissionsDto,
     })
     async getMany(
-        @Query() query: MissionQueryDto,
+        @Query() query: MissionListQueryDto,
         @AddUser() user: AuthHeader,
     ): Promise<MissionsDto | MinimumMissionsDto> {
         const apiKeyMissionUuid = actionKeyOf(user)?.mission.uuid;
